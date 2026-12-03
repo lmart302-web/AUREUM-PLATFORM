@@ -810,7 +810,7 @@ a {
 .member {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 6px;
     padding: 10px 2px;
     border-bottom: 1px solid var(--color-border);
 }
@@ -820,8 +820,8 @@ a {
 }
 
 .avatar {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
     flex: none;
     display: grid;
     place-items: center;
@@ -852,7 +852,7 @@ a {
 .member-name {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     font-size: 14px;
     font-weight: 600;
 }
