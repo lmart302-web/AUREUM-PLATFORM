@@ -125,14 +125,19 @@ function selectAllTeams() {
 /* 전체 선택 상태에서 팀을 누르면 그 팀만 보기,
    이후에는 눌러서 추가/해제, 모두 해제되면 다시 전체로 돌아감 */
 function toggleTeam(id) {
-    if (selectedTeams.has(id)) {
+    if (selectedTeams.size === TEAMS.length) {
+        // 전체 선택 상태에서 누르면 해당 팀부터 선택
+        selectedTeams = new Set([id]);
+    } else if (selectedTeams.has(id)) {
+        // 이미 선택된 팀을 누르면 선택 해제
         selectedTeams.delete(id);
 
-        // 모든 팀이 해제되면 전체 선택으로 복귀
+        // 모두 해제되면 다시 전체 선택
         if (!selectedTeams.size) {
             selectAllTeams();
         }
     } else {
+        // 선택되지 않은 팀을 누르면 추가
         selectedTeams.add(id);
     }
 }
