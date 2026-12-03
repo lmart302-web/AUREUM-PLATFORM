@@ -1,3 +1,4 @@
+
 /* ========================================
    AUREUM PLATFORM
    팀 구성 · 데이터 검증 (모든 저장소가 함께 사용)
@@ -7,7 +8,8 @@ export const GROUPS = [
     { id: 1, name: "1반" },
     { id: 2, name: "2반" },
     { id: 3, name: "3반" },
-    { id: 4, name: "4반" }
+    { id: 4, name: "4반" },
+    { id: 5, name: "5반" }
 ];
 
 /* color: 팀을 구분하는 색
@@ -22,7 +24,7 @@ export const TEAMS = [
     { id: "butterfly", name: "나비팀",     group: 3, color: "#38a8c9" },
     { id: "cosmos",    name: "코스모스팀", group: 4, color: "#c24fb5" },
     { id: "sunflower", name: "해바라기팀", group: 4, color: "#d4a615" },
-    { id: "liang",     name: "리앙팀",     group: 4, color: "#d9534f" }
+    { id: "liang",     name: "리앙팀",     group: 5, color: "#d9534f" }
 ];
 
 export const uid = () =>

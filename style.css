@@ -459,7 +459,7 @@ a {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
-    align-items: start;
+    align-items: stretch;
 }
 
 .org-group {
@@ -959,6 +959,11 @@ a {
 
     .org-board {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+}
+
+.org-group {
+    height: 100%;
 }
 
     .service-grid {
