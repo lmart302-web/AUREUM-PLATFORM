@@ -1,0 +1,283 @@
+
+/* ========================================
+   AUREUM PLATFORM
+   White Minimal Design
+======================================== */
+
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 16px;
+}
+
+body {
+    margin: 0;
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-main);
+}
+
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* HEADER */
+
+.header {
+    width: 100%;
+    height: 76px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 17px;
+    font-weight: 750;
+    letter-spacing: 1.5px;
+}
+
+.logo-mark {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    background: #242424;
+    color: white;
+    border-radius: 9px;
+    font-size: 18px;
+}
+
+.header-label {
+    color: #999999;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+/* MAIN */
+
+.container {
+    width: min(1100px, 86%);
+    margin: 0 auto;
+}
+
+/* HERO */
+
+.hero {
+    padding: 100px 0 85px;
+}
+
+.eyebrow {
+    color: #888888;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.hero h1 {
+    margin: 23px 0 15px;
+    font-size: clamp(42px, 7vw, 76px);
+    line-height: 1.08;
+    letter-spacing: -3px;
+    font-weight: 800;
+}
+
+.hero h1 span {
+    color: #a5a5a5;
+}
+
+.hero p {
+    margin: 0;
+    color: #777777;
+    font-size: 15px;
+}
+
+/* SERVICES */
+
+.services {
+    padding-bottom: 75px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
+
+.section-heading h2 {
+    margin: 0 0 7px;
+    font-size: 23px;
+    letter-spacing: -0.7px;
+}
+
+.section-heading p {
+    margin: 0;
+    color: #999999;
+    font-size: 13px;
+}
+
+.service-count {
+    color: #aaaaaa;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+}
+
+.service-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.service-card {
+    min-height: 185px;
+    padding: 23px;
+    display: flex;
+    flex-direction: column;
+   
+border: 1px solid var(--color-border-card);
+border-radius: var(--radius-card);
+background: var(--color-card);
+
+    transition:
+        border-color 0.2s,
+        transform 0.2s,
+        box-shadow 0.2s;
+}
+
+.service-card:hover {
+    border-color: var(--color-border-hover);
+transform: translateY(-3px);
+box-shadow: var(--shadow-card);
+}
+
+.card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.service-icon {
+    color: #999999;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.card-arrow {
+    color: #aaaaaa;
+    font-size: 20px;
+}
+
+.service-card h3 {
+    margin: 25px 0 8px;
+    font-size: 17px;
+    letter-spacing: -0.5px;
+}
+
+.service-card p {
+    margin: 0;
+    color: #999999;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.card-status {
+    margin-top: auto;
+    padding-top: 17px;
+    color: #aaaaaa;
+    font-size: 10px;
+}
+
+/* BOTTOM */
+
+.bottom-info {
+    padding: 22px 0;
+    border-top: 1px solid var(--color-border);
+    color: #aaaaaa;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+}
+
+/* FOOTER */
+
+.footer {
+    min-height: 65px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #eeeeee;
+    color: #aaaaaa;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+
+    .header {
+        height: 65px;
+        padding: 0 6%;
+    }
+
+    .container {
+        width: 88%;
+    }
+
+    .hero {
+        padding: 75px 0 60px;
+    }
+
+    .hero h1 {
+        letter-spacing: -2px;
+    }
+
+    .service-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .service-card {
+        min-height: 175px;
+        padding: 17px;
+    }
+
+    .service-card h3 {
+        font-size: 15px;
+    }
+
+    .service-card p {
+        font-size: 11px;
+    }
+
+    .section-heading h2 {
+        font-size: 21px;
+    }
+
+    .service-count {
+        font-size: 9px;
+    }
+
+    .footer {
+        padding: 0 6%;
+    }
+}
+
+@media (max-width: 360px) {
+
+    .service-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
