@@ -1121,3 +1121,10 @@ body.platform-locked #loginDialog {
 body.platform-locked #loginDialog::backdrop {
     background: #f5f6f8;
 }
+
+.org-heading-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}

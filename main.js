@@ -231,7 +231,7 @@ function renderOrg() {
     });
 
     
-const label = !loaded ? "불러오는 중…" : (allSelected() ? "전체 팀" : `${selectedTeams.size}개 팀 선택`);
+const label = !loaded ? "불러오는 중…" : (allSelected() ? "전체" : `${selectedTeams.size}팀`);
 
 $("#orgSummary").replaceChildren(
     h("button", {
@@ -246,7 +246,7 @@ $("#orgSummary").replaceChildren(
     h("span", { class: "stat" }, h("i", { class: "mark staff" }), "제공인력", h("b", {}, `${total.staff}명`)),
     h("span", { class: "stat" }, h("i", { class: "mark user" }), "이용인", h("b", {}, `${total.user}명`)),
     h("span", { class: "stat" }, h("span", { class: "mark-emoji", "aria-hidden": "true" }, WHEELCHAIR),
-        "휠체어 이용", h("b", {}, `${total.wheel}명`))
+    h("b", {}, `${total.wheel}명`))
 );
 
 }
