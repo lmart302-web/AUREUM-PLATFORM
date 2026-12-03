@@ -122,22 +122,11 @@ function selectAllTeams() {
     selectedTeams = new Set(TEAMS.map(t => t.id));
 }
 
-/* 전체 선택 상태에서 팀을 누르면 그 팀만 보기,
-   이후에는 눌러서 추가/해제, 모두 해제되면 다시 전체로 돌아감 */
+/* 기본 전체 선택, 팀별 클릭으로 선택 및 해제 */
 function toggleTeam(id) {
-    if (selectedTeams.size === TEAMS.length) {
-        // 전체 선택 상태에서 누르면 해당 팀부터 선택
-        selectedTeams = new Set([id]);
-    } else if (selectedTeams.has(id)) {
-        // 이미 선택된 팀을 누르면 선택 해제
+    if (selectedTeams.has(id)) {
         selectedTeams.delete(id);
-
-        // 모두 해제되면 다시 전체 선택
-        if (!selectedTeams.size) {
-            selectAllTeams();
-        }
     } else {
-        // 선택되지 않은 팀을 누르면 추가
         selectedTeams.add(id);
     }
 }
@@ -250,9 +239,14 @@ $("#orgSummary").replaceChildren(
         class: ["sel-label", allSelected() && "is-active"],
         "aria-pressed": String(allSelected()),
         onclick: () => {
-            selectAllTeams();
-            renderAll();
-        }
+    if (allSelected()) {
+        selectedTeams.clear();
+    } else {
+        selectAllTeams();
+    }
+
+    renderAll();
+}
     }, label),
     h("span", { class: "stat" }, h("i", { class: "mark staff" }), "제공인력", h("b", {}, `${total.staff}명`)),
     h("span", { class: "stat" }, h("i", { class: "mark user" }), "이용인", h("b", {}, `${total.user}명`)),
