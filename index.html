@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -8,9 +7,8 @@
 
     <title>AUREUM PLATFORM</title>
 
-    
- <link rel="stylesheet" href="./common.css">
-<link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./common.css">
+    <link rel="stylesheet" href="./style.css">
 </head>
 <body>
 
@@ -25,19 +23,35 @@
 
     <main class="container">
 
+        <!-- 메인 소개 -->
         <section class="hero">
-            <span class="eyebrow">INTEGRATED WORKSPACE</span>
-
-            <h1>
-                AUREUM<br>
-                <span>PLATFORM</span>
-            </h1>
-
-            <p>
-                함께 기록하고, 함께 성장하는 공간
-            </p>
+            <h1>AUREUM <span>PLATFORM</span></h1>
+            <p>함께 기록하고, 함께 성장하는 공간</p>
         </section>
 
+        <!-- 조직도 -->
+        <section class="organization" id="organization">
+
+            <div class="section-heading">
+                <div>
+                    <h2>조직도</h2>
+                    <p>팀을 선택하면 인원이 바뀌어요. 팀 카드를 누르면 구성원을 등록할 수 있어요.</p>
+                </div>
+
+                <span class="service-count" id="orgCount">04 GROUPS · 10 TEAMS</span>
+            </div>
+
+            <!-- 인원 집계 기준 팀 선택 (기본: 전체) -->
+            <div class="team-filter" id="teamFilter" role="group" aria-label="인원을 확인할 팀 선택"></div>
+
+            <!-- 선택한 팀의 인원 요약 + 범례 -->
+            <div class="org-summary" id="orgSummary" aria-live="polite"></div>
+
+            <!-- 반/팀/구성원 (main.js에서 생성) -->
+            <div class="org-board" id="orgBoard"></div>
+        </section>
+
+        <!-- 서비스 -->
         <section class="services">
 
             <div class="section-heading">
@@ -46,68 +60,56 @@
                     <p>원하는 서비스를 선택하세요.</p>
                 </div>
 
-                <span class="service-count">06 SERVICES</span>
+                <span class="service-count">04 SERVICES</span>
             </div>
 
-           
-<div class="service-grid">
+            <div class="service-grid">
 
-    <a class="service-card" data-service="seungwoo" href="#">
-        <div class="card-top">
-            <span class="service-icon">01</span>
-            <span class="card-arrow">↗</span>
-        </div>
-        <h3>승우 기록</h3>
-        <p>개별 지원 및 생활 기록</p>
-        <span class="card-status">서비스 바로가기</span>
-    </a>
+                <a class="service-card" data-service="seungwoo">
+                    <div class="card-top">
+                        <span class="service-icon">01</span>
+                        <span class="card-arrow">↗</span>
+                    </div>
+                    <h3>승우 기록</h3>
+                    <p>개별 지원 및 생활 기록</p>
+                    <span class="card-status">서비스 바로가기</span>
+                </a>
 
-    <a class="service-card" data-service="daily" href="#">
-        <div class="card-top">
-            <span class="service-icon">02</span>
-            <span class="card-arrow">↗</span>
-        </div>
-        <h3>min-behappy</h3>
-        <p>일상 및 건강 관리</p>
-        <span class="card-status">서비스 바로가기</span>
-    </a>
+                <a class="service-card" data-service="daily">
+                    <div class="card-top">
+                        <span class="service-icon">02</span>
+                        <span class="card-arrow">↗</span>
+                    </div>
+                    <h3>min-behappy</h3>
+                    <p>일상 및 건강 관리</p>
+                    <span class="card-status">서비스 바로가기</span>
+                </a>
 
-    <a class="service-card" data-service="symptom" href="#">
-        <div class="card-top">
-            <span class="service-icon">03</span>
-            <span class="card-arrow">↗</span>
-        </div>
-        <h3>증상 기록</h3>
-        <p>증상 및 상태 기록</p>
-        <span class="card-status">서비스 바로가기</span>
-    </a>
+                <a class="service-card" data-service="symptom">
+                    <div class="card-top">
+                        <span class="service-icon">03</span>
+                        <span class="card-arrow">↗</span>
+                    </div>
+                    <h3>증상 기록</h3>
+                    <p>증상 및 상태 기록</p>
+                    <span class="card-status">서비스 바로가기</span>
+                </a>
 
-    <a class="service-card" data-service="maum" href="#">
-        <div class="card-top">
-            <span class="service-icon">04</span>
-            <span class="card-arrow">↗</span>
-        </div>
-        <h3>마음결</h3>
-        <p>감정 및 의사소통 지원</p>
-        <span class="card-status">서비스 바로가기</span>
-    </a>
+                <a class="service-card" data-service="maum">
+                    <div class="card-top">
+                        <span class="service-icon">04</span>
+                        <span class="card-arrow">↗</span>
+                    </div>
+                    <h3>마음결</h3>
+                    <p>감정 및 의사소통 지원</p>
+                    <span class="card-status">서비스 바로가기</span>
+                </a>
 
-    <a class="service-card" data-service="housing" href="#">
-        <div class="card-top">
-            <span class="service-icon">05</span>
-            <span class="card-arrow">↗</span>
-        </div>
-        <h3>체험주택 관리</h3>
-        <p>체험주택 생활 및 운영 관리</p>
-        <span class="card-status">서비스 바로가기</span>
-    </a>
-
-</div>
-
+            </div>
         </section>
 
         <section class="bottom-info">
-            <span>ONE PLATFORM, VARIOUS POSSIBILITIES.</span>
+            ONE PLATFORM, VARIOUS POSSIBILITIES.
         </section>
 
     </main>
@@ -117,7 +119,58 @@
         <span>© 2026 AUREUM</span>
     </footer>
 
-    <script src="main.js"></script>
+
+    <!-- 팀 상세 / 구성원 등록 -->
+    <dialog class="dialog" id="teamDialog" aria-labelledby="teamDialogTitle">
+        <div class="dialog-head">
+            <div class="dialog-title">
+                <span class="dot" id="teamDialogDot"></span>
+                <h2 id="teamDialogTitle"></h2>
+                <span class="dialog-sub" id="teamDialogGroup"></span>
+            </div>
+            <button type="button" class="icon-btn" data-close aria-label="닫기">✕</button>
+        </div>
+
+        <div class="dialog-body">
+            <div class="team-stats" id="teamStats"></div>
+
+            <form class="member-form" id="memberForm" data-role="staff" autocomplete="off">
+                <div class="segmented" role="radiogroup" aria-label="구분">
+                    <label>
+                        <input type="radio" name="role" value="staff" checked>
+                        <span>제공인력</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="role" value="user">
+                        <span>이용인</span>
+                    </label>
+                </div>
+
+                <div class="form-row">
+                    <label class="field grow">
+                        <span>이름</span>
+                        <input name="name" required maxlength="20" placeholder="이름 입력">
+                    </label>
+
+                    <label class="check" data-for="user">
+                        <input type="checkbox" name="wheelchair">
+                        <span>🧑‍🦽 휠체어 이용</span>
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary" id="memberSubmit">추가</button>
+                    <button type="button" class="btn-ghost" id="memberCancel" hidden>수정 취소</button>
+                </div>
+            </form>
+
+            <div id="memberLists"></div>
+        </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="./main.js"></script>
 
 </body>
 </html>
