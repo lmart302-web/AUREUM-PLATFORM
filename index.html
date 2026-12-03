@@ -18,7 +18,10 @@
             <span>AUREUM</span>
         </a>
 
-        <span class="header-label">PLATFORM</span>
+        <div class="header-right">
+            <div class="auth-box" id="authBox"></div>
+            <span class="header-label">PLATFORM</span>
+        </div>
     </header>
 
     <main class="container">
@@ -41,14 +44,29 @@
                 <span class="service-count" id="orgCount">04 GROUPS · 10 TEAMS</span>
             </div>
 
-            <!-- 인원 집계 기준 팀 선택 (기본: 전체) -->
-            <div class="team-filter" id="teamFilter" role="group" aria-label="인원을 확인할 팀 선택"></div>
+            <p class="mode-note" id="modeNote" hidden></p>
 
-            <!-- 선택한 팀의 인원 요약 + 범례 -->
-            <div class="org-summary" id="orgSummary" aria-live="polite"></div>
+            <div class="notice" id="migrateNotice" hidden></div>
 
-            <!-- 반/팀/구성원 (main.js에서 생성) -->
-            <div class="org-board" id="orgBoard"></div>
+            <!-- 로그인 전에는 구성원 정보를 보여주지 않음 -->
+            <div class="org-lock" id="orgLock" hidden>
+                <div>
+                    <strong>구성원 정보는 로그인 후에 볼 수 있어요.</strong>
+                    <p>허용된 계정으로 로그인해 주세요.</p>
+                </div>
+                <button type="button" class="btn-primary" id="lockLoginBtn">로그인</button>
+            </div>
+
+            <div id="orgContent">
+                <!-- 인원 집계 기준 팀 선택 (기본: 전체) -->
+                <div class="team-filter" id="teamFilter" role="group" aria-label="인원을 확인할 팀 선택"></div>
+
+                <!-- 선택한 팀의 인원 요약 + 범례 -->
+                <div class="org-summary" id="orgSummary" aria-live="polite"></div>
+
+                <!-- 반/팀/구성원 (main.js에서 생성) -->
+                <div class="org-board" id="orgBoard"></div>
+            </div>
         </section>
 
         <!-- 서비스 -->
@@ -168,9 +186,38 @@
         </div>
     </dialog>
 
+    <!-- 로그인 -->
+    <dialog class="dialog dialog-sm" id="loginDialog" aria-labelledby="loginTitle">
+        <div class="dialog-head">
+            <div class="dialog-title">
+                <h2 id="loginTitle">로그인</h2>
+            </div>
+            <button type="button" class="icon-btn" data-close aria-label="닫기">✕</button>
+        </div>
+
+        <form class="dialog-body" id="loginForm">
+            <label class="field">
+                <span>이메일</span>
+                <input type="email" name="email" required autocomplete="username">
+            </label>
+
+            <label class="field">
+                <span>비밀번호</span>
+                <input type="password" name="password" required autocomplete="current-password">
+            </label>
+
+            <p class="form-error" id="loginError" role="alert" hidden></p>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary" id="loginSubmit">로그인</button>
+                <button type="button" class="btn-ghost" data-close>취소</button>
+            </div>
+        </form>
+    </dialog>
+
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="./main.js"></script>
+    <script type="module" src="./main.js"></script>
 
 </body>
 </html>

@@ -24,33 +24,13 @@ document.querySelectorAll("[data-service]").forEach(card => {
 
 /* ========================================
    조직도
-   - 구성원 데이터는 이 기기의 브라우저(localStorage)에 저장됩니다.
-   - 이름 등 개인정보는 코드에 적지 말고 화면에서 등록하세요.
-   - 나중에 Firebase를 연결할 때는 load() / save() 두 곳만 바꾸면 됩니다.
+   - 저장소는 store-firebase.js(서버) 또는 store-local.js(이 기기) 중 하나를 씁니다.
+   - firebase-config.js 를 채우면 자동으로 Firebase 모드가 됩니다.
 ======================================== */
 
-const STORAGE_KEY = "aureum-platform-v1";
-
-const GROUPS = [
-    { id: 1, name: "1반" },
-    { id: 2, name: "2반" },
-    { id: 3, name: "3반" },
-    { id: 4, name: "4반" }
-];
-
-/* color: 팀을 구분하는 색 */
-const TEAMS = [
-    { id: "peace",     name: "평화팀",     group: 1, color: "#4a7de0" },
-    { id: "love",      name: "사랑팀",     group: 1, color: "#e0638f" },
-    { id: "ho",        name: "호!팀",      group: 2, color: "#2e9d78" },
-    { id: "universe",  name: "우주팀",     group: 2, color: "#6b5bd2" },
-    { id: "donggwang", name: "동광팀",     group: 3, color: "#e08a2e" },
-    { id: "earth",     name: "지구팀",     group: 3, color: "#9a7b4f" },
-    { id: "butterfly", name: "나비팀",     group: 3, color: "#38a8c9" },
-    { id: "cosmos",    name: "코스모스팀", group: 4, color: "#c24fb5" },
-    { id: "sunflower", name: "해바라기팀", group: 4, color: "#d4a615" },
-    { id: "liang",     name: "리앙팀",     group: 4, color: "#d9534f" }
-];
+import { GROUPS, TEAMS } from "./teams.js";
+import { isFirebaseConfigured } from "./firebase-config.js";
+import { createLocalStore, readLocalMembers, LOCAL_KEY } from "./store-local.js";
 
 const ROLE_LABEL = { staff: "제공인력", user: "이용인" };
 const ROLE_SHORT = { staff: "제공", user: "이용" };
@@ -61,7 +41,6 @@ const WHEELCHAIR = "🧑‍🦽";
 const $ = selector => document.querySelector(selector);
 const teamById = id => TEAMS.find(t => t.id === id);
 const groupById = id => GROUPS.find(g => g.id === id);
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const pad = n => String(n).padStart(2, "0");
 
 /* innerHTML 대신 안전하게 요소를 만드는 함수 (이름 등 입력값 보호) */
@@ -96,46 +75,31 @@ function toast(message) {
     box.textContent = message;
     box.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => box.classList.remove("show"), 2400);
+    toastTimer = setTimeout(() => box.classList.remove("show"), 2800);
 }
 
-/* ---------- 저장 / 불러오기 ---------- */
+function handleError(err) {
+    console.error(err);
+    const code = err?.code || "";
 
-function sanitize(raw) {
-    const teamIds = new Set(TEAMS.map(t => t.id));
-
-    const members = (Array.isArray(raw?.members) ? raw.members : [])
-        .filter(m => m && teamIds.has(m.team)
-            && (m.role === "staff" || m.role === "user")
-            && typeof m.name === "string" && m.name.trim())
-        .map(m => ({
-            id: String(m.id || uid()),
-            team: m.team,
-            role: m.role,
-            name: m.name.trim().slice(0, 20),
-            wheelchair: m.role === "user" && m.wheelchair === true
-        }));
-
-    return { members };
-}
-
-function load() {
-    try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return sanitize(JSON.parse(raw));
-    } catch (e) { /* 저장된 값이 없거나 깨진 경우 빈 데이터로 시작 */ }
-    return { members: [] };
-}
-
-function save() {
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
+    if (code.includes("permission-denied")) {
+        toast("권한이 없어요. 허용된 계정으로 로그인했는지 확인해 주세요.");
+    } else if (code === "storage-failed") {
         toast("저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.");
+    } else {
+        toast("저장하지 못했어요. 인터넷 연결을 확인해 주세요.");
     }
 }
 
-let state = load();
+/* ---------- 상태 ---------- */
+
+let store = null;             /* 현재 저장소 */
+let currentUser = null;       /* 로그인한 사용자 (Firebase 모드) */
+let unsubscribe = null;
+let loaded = false;           /* 첫 데이터를 받았는지 */
+let migrateDismissed = false;
+
+const state = { members: [] };
 let currentTeam = null;
 let editingMemberId = null;
 
@@ -159,6 +123,8 @@ function toggleTeam(id) {
         selectedTeams.add(id);
     }
 }
+
+const isLocked = () => !!store && store.needsAuth && !currentUser;
 
 const membersOf = (teamId, role) =>
     state.members.filter(m => m.team === teamId && (!role || m.role === role));
@@ -205,7 +171,17 @@ function teamCard(team) {
 }
 
 function renderOrg() {
+    const locked = isLocked();
+
+    $("#orgLock").hidden = !locked;
+    $("#orgContent").hidden = locked;
+
+    $("#orgCount").textContent = `${pad(GROUPS.length)} GROUPS · ${pad(TEAMS.length)} TEAMS`;
+
+    if (locked) return;
+
     const board = $("#orgBoard");
+    board.classList.toggle("is-loading", !loaded);
     board.replaceChildren();
 
     GROUPS.forEach(group => {
@@ -235,10 +211,10 @@ function renderOrg() {
         total.wheel += c.wheel;
     });
 
-    $("#orgCount").textContent = `${pad(GROUPS.length)} GROUPS · ${pad(TEAMS.length)} TEAMS`;
+    const label = !loaded ? "불러오는 중…" : (allSelected() ? "전체 팀" : `${selectedTeams.size}개 팀 선택`);
 
     $("#orgSummary").replaceChildren(
-        h("span", { class: "sel-label" }, allSelected() ? "전체 팀" : `${selectedTeams.size}개 팀 선택`),
+        h("span", { class: "sel-label" }, label),
         h("span", { class: "stat" }, h("i", { class: "mark staff" }), "제공인력", h("b", {}, `${total.staff}명`)),
         h("span", { class: "stat" }, h("i", { class: "mark user" }), "이용인", h("b", {}, `${total.user}명`)),
         h("span", { class: "stat" }, h("span", { class: "mark-emoji", "aria-hidden": "true" }, WHEELCHAIR),
@@ -270,6 +246,112 @@ function renderTeamFilter() {
 
     /* 다시 그린 뒤에도 키보드 포커스 유지 */
     if (focused) box.querySelector(`[data-filter="${focused}"]`)?.focus();
+}
+
+/* ========================================
+   로그인 / 저장 방식 안내
+======================================== */
+
+const loginDialog = $("#loginDialog");
+const loginForm = $("#loginForm");
+
+function renderAuth() {
+    const box = $("#authBox");
+    const note = $("#modeNote");
+
+    if (store?.mode === "firebase") {
+        box.replaceChildren(...(currentUser
+            ? [
+                h("span", { class: "auth-email" }, currentUser.email),
+                h("button", { type: "button", class: "link-btn", onclick: () => store.signOut() }, "로그아웃")
+            ]
+            : [h("button", { type: "button", class: "link-btn", onclick: openLogin }, "로그인")]));
+    } else {
+        box.replaceChildren();
+    }
+
+    if (store?.mode === "local") {
+        note.hidden = false;
+        note.textContent = isFirebaseConfigured
+            ? "서버에 연결하지 못해 이 기기의 브라우저에만 저장하고 있어요."
+            : "아직 서버(Firebase)에 연결되지 않아 이 기기의 브라우저에만 저장돼요.";
+    } else {
+        note.hidden = true;
+    }
+}
+
+function openLogin() {
+    loginForm.reset();
+    showLoginError("");
+    loginDialog.showModal();
+    loginForm.elements.email.focus();
+}
+
+function showLoginError(message) {
+    const box = $("#loginError");
+    box.textContent = message;
+    box.hidden = !message;
+}
+
+const LOGIN_ERRORS = {
+    "auth/invalid-credential": "이메일 또는 비밀번호가 맞지 않아요.",
+    "auth/invalid-email": "이메일 형식을 확인해 주세요.",
+    "auth/user-disabled": "사용이 중지된 계정이에요. 관리자에게 문의해 주세요.",
+    "auth/too-many-requests": "시도가 너무 많아요. 잠시 후 다시 해 주세요.",
+    "auth/network-request-failed": "인터넷 연결을 확인해 주세요."
+};
+
+loginForm.addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const submit = $("#loginSubmit");
+    submit.disabled = true;
+    showLoginError("");
+
+    try {
+        await store.signIn(loginForm.elements.email.value.trim(), loginForm.elements.password.value);
+        loginDialog.close();
+    } catch (err) {
+        showLoginError(LOGIN_ERRORS[err?.code] || "로그인하지 못했어요. 잠시 후 다시 해 주세요.");
+    } finally {
+        submit.disabled = false;
+    }
+});
+
+$("#lockLoginBtn").addEventListener("click", openLogin);
+
+/* 이 기기에 저장돼 있던 구성원을 서버로 옮기기 */
+function renderMigrate() {
+    const box = $("#migrateNotice");
+    const legacy = (store?.mode === "firebase" && currentUser && loaded && !migrateDismissed)
+        ? readLocalMembers()
+        : [];
+
+    box.hidden = legacy.length === 0;
+    if (!legacy.length) return;
+
+    box.replaceChildren(
+        h("span", {}, `이 기기에 저장된 구성원 ${legacy.length}명이 있어요. 서버로 옮길까요?`),
+        h("div", { class: "notice-actions" },
+            h("button", { type: "button", class: "btn-primary small", onclick: migrateLegacy }, "서버로 옮기기"),
+            h("button", {
+                type: "button",
+                class: "btn-ghost small",
+                onclick: () => { migrateDismissed = true; renderMigrate(); }
+            }, "나중에")));
+}
+
+async function migrateLegacy() {
+    const legacy = readLocalMembers();
+
+    try {
+        await store.importMany(legacy);
+        localStorage.removeItem(LOCAL_KEY);
+        toast(`${legacy.length}명을 서버로 옮겼어요`);
+    } catch (err) {
+        handleError(err);
+    }
+    renderMigrate();
 }
 
 /* ========================================
@@ -361,11 +443,8 @@ function deleteMember(id) {
     const m = state.members.find(x => x.id === id);
     if (!m || !confirm(`${m.name}님을 삭제할까요?`)) return;
 
-    state.members = state.members.filter(x => x.id !== id);
     if (editingMemberId === id) resetMemberForm(true);
-    save();
-    renderAll();
-    toast("삭제했어요");
+    store.remove(id).then(() => toast("삭제했어요")).catch(handleError);
 }
 
 memberForm.addEventListener("change", e => {
@@ -386,18 +465,19 @@ memberForm.addEventListener("submit", e => {
         wheelchair: role === "user" && fd.get("wheelchair") === "on"
     };
 
+    /* 화면은 바로 넘어가고, 저장 결과는 알림으로 알려줌 */
     if (editingMemberId) {
-        const m = state.members.find(x => x.id === editingMemberId);
-        if (m) Object.assign(m, data);
-        toast("수정했어요");
+        const existing = state.members.find(x => x.id === editingMemberId);
+        if (existing) {
+            store.update(editingMemberId, { team: existing.team, ...data })
+                .then(() => toast("수정했어요")).catch(handleError);
+        }
     } else {
-        state.members.push({ id: uid(), team: currentTeam, ...data });
-        toast(`${name}님을 등록했어요`);
+        store.add({ team: currentTeam, ...data })
+            .then(() => toast(`${name}님을 등록했어요`)).catch(handleError);
     }
 
-    save();
     resetMemberForm(true);       /* 연속 등록을 위해 구분은 그대로 유지 */
-    renderAll();
     memberForm.elements.name.focus();
 });
 
@@ -409,25 +489,73 @@ teamDialog.addEventListener("close", () => { currentTeam = null; });
 ======================================== */
 
 /* 닫기 버튼 / 바깥 영역 클릭으로 닫기 */
-teamDialog.addEventListener("click", e => {
-    if (e.target === teamDialog) teamDialog.close();
+document.querySelectorAll("dialog").forEach(dialog => {
+    dialog.addEventListener("click", e => {
+        if (e.target === dialog) dialog.close();
+    });
 });
 
 document.querySelectorAll("[data-close]").forEach(btn => {
     btn.addEventListener("click", () => btn.closest("dialog").close());
 });
 
-/* 다른 탭에서 바꾼 내용 반영 */
-window.addEventListener("storage", e => {
-    if (e.key === STORAGE_KEY) {
-        state = load();
-        renderAll();
-    }
-});
-
 function renderAll() {
+    renderAuth();
     renderOrg();
+    renderMigrate();
     if (teamDialog.open) renderTeamDialog();
 }
 
-renderAll();
+/* ========================================
+   시작: 저장소 고르기 → 로그인 상태 따라 데이터 구독
+======================================== */
+
+function watchData() {
+    if (unsubscribe) unsubscribe();
+    unsubscribe = null;
+    loaded = false;
+    state.members = [];
+
+    if (isLocked()) {
+        if (teamDialog.open) teamDialog.close();
+        renderAll();
+        return;
+    }
+
+    unsubscribe = store.subscribe(list => {
+        state.members = list;
+        loaded = true;
+        renderAll();
+    }, err => {
+        loaded = true;
+        handleError(err);
+        renderAll();
+    });
+}
+
+async function boot() {
+    renderAll();        /* 저장소가 정해지기 전에는 빈 화면으로 */
+
+    if (isFirebaseConfigured) {
+        try {
+            const { createFirebaseStore } = await import("./store-firebase.js");
+            store = createFirebaseStore();
+        } catch (err) {
+            console.error(err);
+            store = createLocalStore();
+            toast("서버에 연결하지 못했어요. 이 기기 저장소로 열었어요.");
+        }
+    } else {
+        store = createLocalStore();
+    }
+
+    store.onAuth(user => {
+        const wasUser = currentUser;
+        currentUser = user;
+        migrateDismissed = false;
+        watchData();
+        if (store.mode === "firebase" && user && !wasUser) toast("로그인했어요");
+    });
+}
+
+boot();

@@ -7,6 +7,10 @@
     box-sizing: border-box;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 html {
     font-size: 16px;
 }
@@ -58,6 +62,27 @@ a {
     color: var(--color-white);
     border-radius: 9px;
     font-size: 18px;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.auth-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.auth-email {
+    max-width: 180px;
+    overflow: hidden;
+    color: var(--color-muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .header-label {
@@ -223,6 +248,7 @@ a {
     color: var(--color-text);
 }
 
+.btn-primary.small,
 .btn-ghost.small {
     height: 34px;
     padding: 0 13px;
@@ -977,4 +1003,81 @@ a {
         gap: 10px;
     }
 
+}
+
+
+/* ========================================
+   저장 방식 안내 · 로그인 · 이전 알림
+======================================== */
+
+.mode-note {
+    margin: -8px 0 14px;
+    padding: 9px 12px;
+    border-radius: var(--radius-small);
+    background: #f6f6f6;
+    color: #666666;
+    font-size: 12px;
+}
+
+.notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin-bottom: 14px;
+    padding: 12px 16px;
+    border: 1px solid var(--color-border-hover);
+    border-radius: var(--radius-card);
+    font-size: 13px;
+}
+
+.notice-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.org-lock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 28px 24px;
+    border: 1px dashed var(--color-border-hover);
+    border-radius: var(--radius-card);
+    background: #fafafa;
+}
+
+.org-lock strong {
+    font-size: 15px;
+}
+
+.org-lock p {
+    margin: 6px 0 0;
+    color: var(--color-muted);
+    font-size: 13px;
+}
+
+.form-error {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: var(--radius-small);
+    background: #fdf0ee;
+    color: #b3372b;
+    font-size: 13px;
+}
+
+.org-board.is-loading {
+    opacity: 0.5;
+}
+
+@media (max-width: 700px) {
+    .auth-email {
+        display: none;
+    }
+
+    .header-right {
+        gap: 10px;
+    }
 }
