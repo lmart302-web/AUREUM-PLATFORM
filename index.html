@@ -35,14 +35,22 @@
         <!-- 조직도 -->
         <section class="organization" id="organization">
 
-            <div class="section-heading">
-                <div>
-                    <h2>조직도</h2>
-                    <p>팀을 선택하면 인원이 바뀌어요. 팀 카드를 누르면 구성원을 등록할 수 있어요.</p>
-                </div>
+            
+<div class="section-heading">
+    <div>
+        <h2>조직도</h2>
+        <p>팀을 선택하면 인원이 집계돼요. 구성원 등록은 별도로 진행할 수 있어요.</p>
+    </div>
 
-                <span class="service-count" id="orgCount">04 GROUPS · 10 TEAMS</span>
-            </div>
+   <div class="org-heading-actions">
+    <span class="service-count" id="orgCount">04 GROUPS · 10 TEAMS</span>
+
+    <button type="button" class="btn-primary small" id="registerMemberBtn">
+        + 구성원 등록
+    </button>
+</div>
+</div>
+
 
             <p class="mode-note" id="modeNote" hidden></p>
 
@@ -58,9 +66,7 @@
             </div>
 
             <div id="orgContent">
-                <!-- 인원 집계 기준 팀 선택 (기본: 전체) -->
-                <div class="team-filter" id="teamFilter" role="group" aria-label="인원을 확인할 팀 선택"></div>
-
+                
                 <!-- 선택한 팀의 인원 요약 + 범례 -->
                 <div class="org-summary" id="orgSummary" aria-live="polite"></div>
 
@@ -150,7 +156,13 @@
         </div>
 
         <div class="dialog-body">
-            <div class="team-stats" id="teamStats"></div>
+
+    <label class="field">
+        <span>소속 팀</span>
+        <select id="memberTeamSelect" required></select>
+    </label>
+
+    <div class="team-stats" id="teamStats"></div>
 
             <form class="member-form" id="memberForm" data-role="staff" autocomplete="off">
                 <div class="segmented" role="radiogroup" aria-label="구분">

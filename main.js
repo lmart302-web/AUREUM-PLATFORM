@@ -36,6 +36,11 @@ const ROLE_LABEL = { staff: "제공인력", user: "이용인" };
 const ROLE_SHORT = { staff: "제공", user: "이용" };
 const WHEELCHAIR = "🧑‍🦽";
 
+// 플랫폼 전체 로그인 잠금
+document.body.classList.add("platform-locked");
+
+
+
 /* ---------- 작은 도우미들 ---------- */
 
 const $ = selector => document.querySelector(selector);
@@ -114,11 +119,13 @@ function selectAllTeams() {
 /* 전체 선택 상태에서 팀을 누르면 그 팀만 보기,
    이후에는 눌러서 추가/해제, 모두 해제되면 다시 전체로 돌아감 */
 function toggleTeam(id) {
-    if (allSelected()) {
-        selectedTeams = new Set([id]);
-    } else if (selectedTeams.has(id)) {
+    if (selectedTeams.has(id)) {
         selectedTeams.delete(id);
-        if (!selectedTeams.size) selectAllTeams();
+
+        // 모든 팀이 해제되면 전체 선택으로 복귀
+        if (!selectedTeams.size) {
+            selectAllTeams();
+        }
     } else {
         selectedTeams.add(id);
     }
@@ -155,19 +162,29 @@ function nameRow(role, list) {
 
 function teamCard(team) {
     const c = counts(team.id);
+    const selected = selectedTeams.has(team.id);
 
     return h("button", {
             type: "button",
-            class: ["team-card", !selectedTeams.has(team.id) && "is-dim"],
+            class: ["team-card", !selected && "is-dim"],
             style: { "--c": team.color },
-            "aria-label": `${team.name} 구성원 관리`,
-            onclick: () => openTeam(team.id)
+            "aria-label": `${team.name} 선택`,
+            "aria-pressed": String(selected),
+            onclick: () => {
+                toggleTeam(team.id);
+                renderAll();
+            }
         },
         h("span", { class: "team-head" },
-            h("span", { class: "team-name" }, h("i", { class: "dot" }), team.name),
-            h("span", { class: "team-meta" }, `${c.staff + c.user}명`)),
+            h("span", { class: "team-name" },
+                h("i", { class: "dot" }),
+                team.name
+            ),
+            h("span", { class: "team-meta" }, `${c.staff + c.user}명`)
+        ),
         nameRow("staff", membersOf(team.id, "staff")),
-        nameRow("user", membersOf(team.id, "user")));
+        nameRow("user", membersOf(team.id, "user"))
+    );
 }
 
 function renderOrg() {
@@ -186,10 +203,12 @@ function renderOrg() {
 
     GROUPS.forEach(group => {
         const teams = TEAMS.filter(t => t.group === group.id);
-        const total = teams.reduce((sum, t) => {
-            const c = counts(t.id);
-            return sum + c.staff + c.user;
-        }, 0);
+       const total = teams
+    .filter(t => selectedTeams.has(t.id))
+    .reduce((sum, t) => {
+        const c = counts(t.id);
+        return sum + c.staff + c.user;
+    }, 0);
 
         board.append(
             h("div", { class: "org-group" },
@@ -200,7 +219,7 @@ function renderOrg() {
                 h("div", { class: "org-teams" }, teams.map(teamCard))));
     });
 
-    renderTeamFilter();
+   
 
     /* 선택한 팀 기준 요약 */
     const total = { staff: 0, user: 0, wheel: 0 };
@@ -211,42 +230,29 @@ function renderOrg() {
         total.wheel += c.wheel;
     });
 
-    const label = !loaded ? "불러오는 중…" : (allSelected() ? "전체 팀" : `${selectedTeams.size}개 팀 선택`);
+    
+const label = !loaded ? "불러오는 중…" : (allSelected() ? "전체 팀" : `${selectedTeams.size}개 팀 선택`);
 
-    $("#orgSummary").replaceChildren(
-        h("span", { class: "sel-label" }, label),
-        h("span", { class: "stat" }, h("i", { class: "mark staff" }), "제공인력", h("b", {}, `${total.staff}명`)),
-        h("span", { class: "stat" }, h("i", { class: "mark user" }), "이용인", h("b", {}, `${total.user}명`)),
-        h("span", { class: "stat" }, h("span", { class: "mark-emoji", "aria-hidden": "true" }, WHEELCHAIR),
-            "휠체어 이용", h("b", {}, `${total.wheel}명`))
-    );
+$("#orgSummary").replaceChildren(
+    h("button", {
+        type: "button",
+        class: ["sel-label", allSelected() && "is-active"],
+        "aria-pressed": String(allSelected()),
+        onclick: () => {
+            selectAllTeams();
+            renderAll();
+        }
+    }, label),
+    h("span", { class: "stat" }, h("i", { class: "mark staff" }), "제공인력", h("b", {}, `${total.staff}명`)),
+    h("span", { class: "stat" }, h("i", { class: "mark user" }), "이용인", h("b", {}, `${total.user}명`)),
+    h("span", { class: "stat" }, h("span", { class: "mark-emoji", "aria-hidden": "true" }, WHEELCHAIR),
+        "휠체어 이용", h("b", {}, `${total.wheel}명`))
+);
+
 }
 
-/* 팀 선택 칩 */
-function renderTeamFilter() {
-    const box = $("#teamFilter");
-    const focused = document.activeElement?.dataset?.filter;
 
-    box.replaceChildren(
-        h("button", {
-            type: "button",
-            class: "filter-chip all",
-            "data-filter": "all",
-            "aria-pressed": String(allSelected()),
-            onclick: () => { selectAllTeams(); renderAll(); }
-        }, "전체"),
-        ...TEAMS.map(team => h("button", {
-            type: "button",
-            class: "filter-chip",
-            style: { "--c": team.color },
-            "data-filter": team.id,
-            "aria-pressed": String(!allSelected() && selectedTeams.has(team.id)),
-            onclick: () => { toggleTeam(team.id); renderAll(); }
-        }, h("i", { class: "dot" }), team.name)));
 
-    /* 다시 그린 뒤에도 키보드 포커스 유지 */
-    if (focused) box.querySelector(`[data-filter="${focused}"]`)?.focus();
-}
 
 /* ========================================
    로그인 / 저장 방식 안내
@@ -287,6 +293,24 @@ function openLogin() {
     loginForm.elements.email.focus();
 }
 
+function updatePlatformAccess() {
+    const allowed = store?.mode === "firebase" && !!currentUser;
+
+    document.body.classList.toggle("platform-locked", !allowed);
+
+    if (!allowed && !loginDialog.open) {
+        loginDialog.showModal();
+    }
+
+    if (allowed && loginDialog.open) {
+        loginDialog.close();
+    }
+
+    return allowed;
+}
+
+
+
 function showLoginError(message) {
     const box = $("#loginError");
     box.textContent = message;
@@ -319,6 +343,14 @@ loginForm.addEventListener("submit", async e => {
 });
 
 $("#lockLoginBtn").addEventListener("click", openLogin);
+
+$("#registerMemberBtn").addEventListener("click", () => {
+    const defaultTeam = selectedTeams.size === 1
+        ? [...selectedTeams][0]
+        : TEAMS[0].id;
+
+    openTeam(defaultTeam);
+});
 
 /* 이 기기에 저장돼 있던 구성원을 서버로 옮기기 */
 function renderMigrate() {
@@ -363,10 +395,28 @@ const memberForm = $("#memberForm");
 
 function openTeam(teamId) {
     currentTeam = teamId;
+
+    const select = $("#memberTeamSelect");
+
+    select.replaceChildren(
+        ...TEAMS.map(team =>
+            h("option", {
+                value: team.id,
+                selected: team.id === teamId
+            }, team.name)
+        )
+    );
+
     resetMemberForm(false);
     renderTeamDialog();
     teamDialog.showModal();
 }
+
+$("#memberTeamSelect").addEventListener("change", e => {
+    currentTeam = e.target.value;
+    resetMemberForm(false);
+    renderTeamDialog();
+});
 
 function renderTeamDialog() {
     const team = teamById(currentTeam);
@@ -496,13 +546,26 @@ document.querySelectorAll("dialog").forEach(dialog => {
 });
 
 document.querySelectorAll("[data-close]").forEach(btn => {
-    btn.addEventListener("click", () => btn.closest("dialog").close());
+    btn.addEventListener("click", () => {
+        const dialog = btn.closest("dialog");
+
+        if (dialog.id === "loginDialog" && !currentUser) return;
+
+        dialog.close();
+    });
+});
+
+loginDialog.addEventListener("cancel", e => {
+    if (!currentUser) e.preventDefault();
 });
 
 function renderAll() {
+    updatePlatformAccess();
+
     renderAuth();
     renderOrg();
     renderMigrate();
+
     if (teamDialog.open) renderTeamDialog();
 }
 
@@ -534,28 +597,37 @@ function watchData() {
 }
 
 async function boot() {
-    renderAll();        /* 저장소가 정해지기 전에는 빈 화면으로 */
+    renderAll();
 
-    if (isFirebaseConfigured) {
-        try {
-            const { createFirebaseStore } = await import("./store-firebase.js");
-            store = createFirebaseStore();
-        } catch (err) {
-            console.error(err);
-            store = createLocalStore();
-            toast("서버에 연결하지 못했어요. 이 기기 저장소로 열었어요.");
-        }
-    } else {
-        store = createLocalStore();
+    if (!isFirebaseConfigured) {
+        loginDialog.showModal();
+        showLoginError("Firebase 설정이 필요합니다. 관리자에게 문의해 주세요.");
+        return;
     }
 
-    store.onAuth(user => {
-        const wasUser = currentUser;
-        currentUser = user;
-        migrateDismissed = false;
-        watchData();
-        if (store.mode === "firebase" && user && !wasUser) toast("로그인했어요");
-    });
+    try {
+        const { createFirebaseStore } = await import("./store-firebase.js");
+        store = createFirebaseStore();
+
+        store.onAuth(user => {
+            const wasUser = currentUser;
+            currentUser = user;
+            migrateDismissed = false;
+
+            watchData();
+
+            if (store.mode === "firebase" && user && !wasUser) {
+                toast("로그인했어요");
+            }
+        });
+
+    } catch (err) {
+        console.error(err);
+
+        loginDialog.showModal();
+        showLoginError("서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.");
+    }
 }
 
 boot();
+

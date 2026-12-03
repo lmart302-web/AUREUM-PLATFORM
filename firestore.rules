@@ -9,12 +9,12 @@ service cloud.firestore {
     }
 
     // (권장) 특정 계정만 허용하려면 signedIn() 대신 아래 함수를 쓰세요.
-    // function allowed() {
-    //   return signedIn() && request.auth.token.email in [
-    //     'staff1@example.com',
-    //     'staff2@example.com'
-    //   ];
-    // }
+     function allowed() {
+       return signedIn() && request.auth.token.email in [
+         'staff1@example.com',
+         'staff2@example.com'
+       ];
+     }
 
     // 구성원 문서는 이 모양만 저장할 수 있음
     function validMember(d) {
