@@ -213,9 +213,8 @@ function renderOrg() {
         board.append(
             h("div", { class: "org-group" },
                 h("div", { class: "group-heading" },
-                    h("span", { class: "group-number" }, pad(group.id)),
-                    h("h3", {}, group.name),
-                    h("span", { class: "group-count" }, `${total}명`)),
+    h("h3", {}, group.name),
+    h("span", { class: "group-count" }, `${total}명`)),
                 h("div", { class: "org-teams" }, teams.map(teamCard))));
     });
 
