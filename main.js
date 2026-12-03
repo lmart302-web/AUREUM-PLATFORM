@@ -100,6 +100,12 @@ function handleError(err) {
 
 let store = null;             /* 현재 저장소 */
 let currentUser = null;       /* 로그인한 사용자 (Firebase 모드) */
+// 관리자 계정
+const ADMIN_EMAIL = "region007@naver.com";
+
+// 관리자 여부 확인
+const isAdmin = () =>
+    currentUser?.email?.toLowerCase() === ADMIN_EMAIL;
 let unsubscribe = null;
 let loaded = false;           /* 첫 데이터를 받았는지 */
 let migrateDismissed = false;
@@ -355,9 +361,9 @@ $("#registerMemberBtn").addEventListener("click", () => {
 /* 이 기기에 저장돼 있던 구성원을 서버로 옮기기 */
 function renderMigrate() {
     const box = $("#migrateNotice");
-    const legacy = (store?.mode === "firebase" && currentUser && loaded && !migrateDismissed)
-        ? readLocalMembers()
-        : [];
+    const legacy = (store?.mode === "firebase" && isAdmin() && loaded && !migrateDismissed)
+    ? readLocalMembers()
+    : [];
 
     box.hidden = legacy.length === 0;
     if (!legacy.length) return;
@@ -374,6 +380,7 @@ function renderMigrate() {
 }
 
 async function migrateLegacy() {
+    if (!isAdmin()) return;
     const legacy = readLocalMembers();
 
     try {
@@ -394,6 +401,13 @@ const teamDialog = $("#teamDialog");
 const memberForm = $("#memberForm");
 
 function openTeam(teamId) {
+
+    if (!isAdmin()) {
+    toast("관리자만 구성원을 등록할 수 있어요.");
+    return;
+}
+
+
     currentTeam = teamId;
 
     const select = $("#memberTeamSelect");
@@ -421,6 +435,9 @@ $("#memberTeamSelect").addEventListener("change", e => {
 function renderTeamDialog() {
     const team = teamById(currentTeam);
     if (!team) return;
+
+    memberForm.hidden = !isAdmin();
+$("#memberTeamSelect").closest("label").hidden = !isAdmin();
 
     $("#teamDialogTitle").textContent = team.name;
     $("#teamDialogGroup").textContent = groupById(team.group).name;
@@ -458,10 +475,27 @@ function memberRow(m) {
         h("div", { class: "member-main" },
             h("span", { class: "member-name" },
                 m.name,
-                m.wheelchair && h("span", { class: "wheel", role: "img", "aria-label": "휠체어 이용", title: "휠체어 이용" }, WHEELCHAIR))),
-        h("div", { class: "row-actions" },
-            h("button", { type: "button", class: "link-btn", onclick: () => editMember(m.id) }, "수정"),
-            h("button", { type: "button", class: "link-btn danger", onclick: () => deleteMember(m.id) }, "삭제")));
+                m.wheelchair && h("span", {
+                    class: "wheel",
+                    role: "img",
+                    "aria-label": "휠체어 이용",
+                    title: "휠체어 이용"
+                }, WHEELCHAIR)
+            )
+        ),
+        isAdmin() && h("div", { class: "row-actions" },
+            h("button", {
+                type: "button",
+                class: "link-btn",
+                onclick: () => editMember(m.id)
+            }, "수정"),
+            h("button", {
+                type: "button",
+                class: "link-btn danger",
+                onclick: () => deleteMember(m.id)
+            }, "삭제")
+        )
+    );
 }
 
 function resetMemberForm(keepRole) {
@@ -475,6 +509,7 @@ function resetMemberForm(keepRole) {
 }
 
 function editMember(id) {
+    if (!isAdmin()) return;
     const m = state.members.find(x => x.id === id);
     if (!m) return;
 
@@ -490,6 +525,7 @@ function editMember(id) {
 }
 
 function deleteMember(id) {
+    if (!isAdmin()) return;
     const m = state.members.find(x => x.id === id);
     if (!m || !confirm(`${m.name}님을 삭제할까요?`)) return;
 
@@ -501,8 +537,15 @@ memberForm.addEventListener("change", e => {
     if (e.target.name === "role") memberForm.dataset.role = e.target.value;
 });
 
+
+
 memberForm.addEventListener("submit", e => {
     e.preventDefault();
+
+    if (!isAdmin()) {
+        toast("관리자만 구성원을 등록할 수 있어요.");
+        return;
+    }
 
     const fd = new FormData(memberForm);
     const role = fd.get("role") === "user" ? "user" : "staff";
@@ -561,6 +604,8 @@ loginDialog.addEventListener("cancel", e => {
 
 function renderAll() {
     updatePlatformAccess();
+
+    $("#registerMemberBtn").hidden = !isAdmin();
 
     renderAuth();
     renderOrg();

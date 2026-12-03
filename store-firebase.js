@@ -34,8 +34,15 @@ export function createFirebaseStore() {
         needsAuth: true,
 
         onAuth(cb) {
-            return onAuthStateChanged(auth, user => cb(user ? { email: user.email } : null));
-        },
+    return onAuthStateChanged(auth, user => cb(
+        user
+            ? {
+                email: user.email,
+                uid: user.uid
+            }
+            : null
+    ));
+},
 
         signIn: (email, password) => signInWithEmailAndPassword(auth, email, password),
         signOut: () => signOut(auth),
