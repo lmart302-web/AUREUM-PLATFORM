@@ -540,8 +540,7 @@ a {
 }
 
 .team-meta {
-    color: var(--color-muted);
-    font-size: 11px;
+    display: none;
 }
 
 .name-row {
