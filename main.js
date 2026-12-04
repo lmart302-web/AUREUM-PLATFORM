@@ -674,3 +674,15 @@ async function boot() {
 
 boot();
 
+
+/* 관련 링크 열기 / 닫기 */
+const relatedToggle = document.getElementById("relatedToggle");
+const relatedList = document.getElementById("relatedList");
+const relatedArrow = document.getElementById("relatedArrow");
+
+relatedToggle.addEventListener("click", () => {
+    const isOpen = !relatedList.hidden;
+
+    relatedList.hidden = isOpen;
+    relatedArrow.textContent = isOpen ? "＋" : "－";
+});
