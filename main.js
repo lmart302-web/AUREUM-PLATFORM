@@ -7,7 +7,8 @@ const SERVICES = {
     seungwoo: "https://lmart302-web.github.io/seungwoo-record/",
     daily: "https://lmart302-web.github.io/min-behappy/",
     symptom: "https://lmart302-web.github.io/epilepsy-record/",
-    maum: "https://lmart302-web.github.io/maum-gyeol/"
+    maum: "https://lmart302-web.github.io/maum-gyeol/",
+    dailyCheck: "https://lmart302-web.github.io/daily-check/"
 };
 
 /* 서비스 주소 연결 */
